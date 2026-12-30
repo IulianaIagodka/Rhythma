@@ -17,7 +17,7 @@ import {
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 
-import { canSwitchPlan, effectiveAccessTier, hasFeatureAccess, previewUnlockSource, type AccessTier } from './src/access';
+import { canSwitchPlan, effectiveAccessTier, hasFeatureAccess, isIapPlusEnabled, previewUnlockSource, type AccessTier } from './src/access';
 import {
   earlyAccessAnnouncementDismissPatch,
   isInFreePlusCycle,
@@ -33,6 +33,8 @@ import {
   isFirstCycleTrialEndingSoon,
 } from './src/firstCycleTrial';
 import { PlusFreeCard } from './src/PlusFreeCard';
+import { tierWithLifetime } from './src/iapPlus';
+import { useIAPPlus } from './src/useIAPPlus';
 import { FirstCycleTrialCard, FirstCycleTrialEndedModal, FirstCycleTrialStartedModal } from './src/FirstCycleTrialCard';
 import { activityFitForPhase, activityFitLabel, adviseLoad, cycleInsight, isWeekPlanningDay, phaseBriefDescription, phaseStatusLabel, weekPlanInsight } from './src/activity';
 import { loadCalendarItems, loadCurrentWeekItems, type CalendarItem } from './src/calendar';
@@ -111,6 +113,16 @@ export default function App() {
     setData(next);
     saveData(next);
   }, []);
+
+  const planSwitcher = canSwitchPlan();
+  const iap = useIAPPlus({
+    enabled: Boolean(data) && isIapPlusEnabled() && !planSwitcher,
+    onUnlock: () => {
+      if (!data || data.settings.accessTier === 'pro') return;
+      persist({ ...data, settings: { ...data.settings, accessTier: 'pro' } });
+    },
+  });
+  const lifetimeOwned = iap.lifetimeOwned && !planSwitcher;
 
   const refreshCalendar = useCallback(async (enabled: boolean) => {
     if (!enabled) {
@@ -207,7 +219,7 @@ export default function App() {
       Haptics.selectionAsync().catch(() => {});
       const nextStarts = togglePeriodStart(data.periodStarts, iso);
       const freeUnlocked =
-        data.settings.accessTier === 'free' && previewUnlockSource() === 'off';
+        tierWithLifetime(data.settings.accessTier, lifetimeOwned) === 'free' && previewUnlockSource() === 'off';
       const trialStarted = freeUnlocked && firstCycleTrialJustStarted(data.periodStarts, nextStarts);
       const trialEnded = freeUnlocked && firstCycleTrialJustEnded(data.periodStarts, nextStarts);
       const nextSettings = trialStarted
@@ -224,7 +236,7 @@ export default function App() {
       });
       if (trialEnded && isMonetizationEnabled()) setTrialEndedNotice(true);
     },
-    [data, persist],
+    [data, persist, lifetimeOwned],
   );
 
   const onCalendarDayPress = useCallback(
@@ -278,7 +290,7 @@ export default function App() {
 
   const todayIsStart = data.periodStarts.includes(today);
   const daysLeft = daysUntilNextPeriod(today, status.nextPeriod);
-  const storedTier = data.settings.accessTier;
+  const storedTier = tierWithLifetime(data.settings.accessTier, lifetimeOwned);
   const tier = effectiveAccessTier(storedTier);
   const firstCycleTrialActive = isFirstCycleTrialActive(data.periodStarts);
   const unlockSource = previewUnlockSource();
@@ -367,9 +379,6 @@ export default function App() {
     showWeekPlanCard && status.phase
       ? weekPlanInsight(status.phase, calendarItems, language)
       : null;
-  const planSwitcher = canSwitchPlan();
-
-
   const planLabel =
     unlockSource === 'dev'
       ? t(language, 'devPlan')
@@ -816,10 +825,7 @@ export default function App() {
                   theme={theme}
                   language={language}
                   showPaywall={showPaywall}
-                  onUnlock={() => {
-                    persist({ ...data, settings: { ...data.settings, accessTier: 'pro' } });
-                    if (data.settings.calendarSync) refreshCalendar(true);
-                  }}
+                  iap={iap}
                 />
               )}
 
@@ -1140,7 +1146,7 @@ export default function App() {
         }}
       />
       <FirstCycleTrialEndedModal
-        visible={trialEndedNotice}
+        visible={trialEndedNotice && !lifetimeOwned}
         theme={theme}
         language={language}
         onSeePlus={() => {

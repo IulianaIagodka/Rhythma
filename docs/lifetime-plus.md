@@ -1,0 +1,12 @@
+# Complimentary lifetime Rhythma Plus (iOS)
+
+The app has no user accounts. Lifetime access belongs to the Apple Account that redeems a valid offer; do not identify the recipient by their email, device ID, or a hard-coded unlock. Monthly/yearly subscription SKUs and existing prices are unchanged. No offer code is stored in this repository.
+
+## App Store Connect configuration (not completed by this code change)
+
+1. Apps → Rhythma → Monetization → In-App Purchases: create a **Non-Consumable** product with ID `app.rhythma.cycle.plus.lifetime`, reference/display name `Rhythma Plus Lifetime`. Do not reuse `app.rhythma.cycle.plus` (retired). Configure localization, availability, pricing, review screenshot and notes for complimentary redemption. The app does not list this product on the subscription paywall. Select an appropriate price in App Store Connect, and do not make a purchase or issue any offer to a recipient without authorization.
+2. Test the non-consumable and a free offer code in Apple's Sandbox, including launch, foreground return, Settings → Restore purchase, reinstall and a different Apple Account. The production IAP profile enables the real paywall; the TestFlight plan-switch profile is deliberately for QA and does not validate StoreKit entitlement logic.
+3. Submit the in-app purchase for Apple review as required. After approval, create a **free offer code** for the non-consumable and deliver only an intended one-time redemption link/code privately. The code itself has a redemption expiry; the redeemed non-consumable has no subscription term and can be restored. Leave Family Sharing disabled if the intent is only the recipient's account. If the recipient already has an auto-renewing subscription, cancel its renewal separately only with their authorization; redeeming lifetime access does not automatically cancel that subscription.
+4. Redemption: use Apple's official App Store redemption URL/code; open Rhythma afterward, or use Settings → Restore purchase. The entitlement is read from the current StoreKit purchases, including after reinstall. A refunded/revoked or unverified lifetime transaction does not grant access. No local forever flag is written for lifetime purchases.
+
+Apple references: [Create offer codes for In-App Purchases](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/create-offer-codes-for-in-app-purchases/) and [Supporting offer codes in your app](https://developer.apple.com/documentation/storekit/supporting-offer-codes-in-your-app).
