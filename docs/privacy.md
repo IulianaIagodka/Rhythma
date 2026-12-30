@@ -18,6 +18,8 @@ If you turn on Calendar sync and grant permission, Rhythma reads calendar events
 
 **Why Full Access?** iOS calls this “Full Access” because it does not provide a read-only Calendar permission. Rhythma only reads events to show them in the app. It does not create, edit, or delete your calendar events.
 
+If your installed version supports the Home Screen widget, it is off by default. When you enable it, Rhythma shares a limited cycle-day estimate and event counts with its widget on this iPhone. Event titles and times are separately opt-in. Information on the Home Screen may be visible to others. Turn the widget or calendar sync off in Rhythma Settings to stop displaying the corresponding data when the widget next refreshes.
+
 ## Purchases and subscriptions
 
 Rhythma Plus is an optional **auto-renewable subscription** (monthly or yearly) purchased through Apple.
@@ -62,6 +64,8 @@ Rhythma **не** створює акаунт і **не** надсилає дан
 Якщо увімкнути Синхронізацію календаря і дати дозвіл, Rhythma читає події на пристрої, щоб показати їх поруч із циклом. Ці дані залишаються на iPhone. На сервер вони не відправляються.
 
 **Чому «Повний доступ»?** iOS називає це «Повний доступ», бо немає дозволу лише на читання Календаря. Rhythma лише читає події, щоб показати їх у додатку. Вона не створює, не редагує й не видаляє ваші події календаря.
+
+Якщо встановлена версія підтримує віджет домашнього екрана, він вимкнений за замовчуванням. Після ввімкнення Rhythma передає своєму віджету на цьому iPhone лише оцінку дня циклу та кількість подій. Назви й час подій вмикаються окремо. Інформацію на домашньому екрані можуть бачити інші. Вимкніть віджет або синхронізацію календаря в налаштуваннях Rhythma, щоб відповідні дані перестали відображатися після оновлення віджета.
 
 ## Покупки та підписки
 

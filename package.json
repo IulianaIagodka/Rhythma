@@ -1,6 +1,6 @@
 {
   "name": "rhythma",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "main": "index.js",
   "private": true,
   "scripts": {
@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@expo/ui": "~57.0.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-segmented-control/segmented-control": "2.5.7",
     "babel-preset-expo": "~57.0.0",
@@ -22,8 +23,10 @@
     "expo-iap": "^5.3.1",
     "expo-localization": "~57.0.1",
     "expo-status-bar": "~57.0.1",
+    "expo-widgets": "~57.0.28",
     "is-testflight": "file:./modules/is-testflight",
     "react": "19.2.3",
+    "react-dom": "19.2.3",
     "react-native": "0.86.2",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-svg": "15.15.4"

@@ -19,6 +19,8 @@ export type CalendarLoadResult = {
   items: CalendarItem[];
   error: string | null;
   permissionDenied: boolean;
+  /** Whether EventKit was successfully queried, including an empty calendar. */
+  loaded: boolean;
 };
 
 async function ensurePermission(): Promise<PermissionResponse> {
@@ -40,6 +42,7 @@ export async function loadCalendarItems(
         error:
           lang === 'uk' ? 'Немає дозволу — відкрийте Налаштування → Rhythma → Календар → Повний доступ.' : 'No permission — open Settings → Rhythma → Calendars → Full Access.',
         permissionDenied: true,
+        loaded: false,
       };
     }
 
@@ -50,6 +53,7 @@ export async function loadCalendarItems(
         items: [],
         error: lang === 'uk' ? 'Не знайдено жодного календаря на телефоні.' : 'No calendars were found on this phone.',
         permissionDenied: false,
+        loaded: true,
       };
     }
 
@@ -74,6 +78,7 @@ export async function loadCalendarItems(
           ? 'Подій у цьому діапазоні немає.'
           : 'No events found in this range.',
       permissionDenied: false,
+      loaded: true,
     };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -81,6 +86,7 @@ export async function loadCalendarItems(
       items: [],
       error: lang === 'uk' ? `Помилка: ${message}` : `Error: ${message}`,
       permissionDenied: false,
+      loaded: false,
     };
   }
 }

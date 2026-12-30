@@ -70,6 +70,7 @@ import {
   themeSegmentIndex,
 } from './src/settingsControls';
 import { WeekStrip } from './src/WeekStrip';
+import { widgetTimeline } from './src/widgetData';
 import { YearCalendar } from './src/YearCalendar';
 
 type Tab = 'today' | 'year' | 'settings';
@@ -86,6 +87,8 @@ export default function App() {
   const [calendarError, setCalendarError] = useState<string | null>(null);
   const [calendarPermissionDenied, setCalendarPermissionDenied] = useState(false);
   const [calendarSyncing, setCalendarSyncing] = useState(false);
+  const [widgetCalendarReady, setWidgetCalendarReady] = useState(false);
+  const [widgetRefreshCount, setWidgetRefreshCount] = useState(0);
   const [periodPrompt, setPeriodPrompt] = useState<{ iso: string; kind: 'add' | 'remove' } | null>(null);
   const [sourcesTopic, setSourcesTopic] = useState<SourceTopic | 'all' | null>(null);
   const [trialEndedNotice, setTrialEndedNotice] = useState(false);
@@ -125,6 +128,7 @@ export default function App() {
   const lifetimeOwned = iap.lifetimeOwned && !planSwitcher;
 
   const refreshCalendar = useCallback(async (enabled: boolean) => {
+    setWidgetCalendarReady(false);
     if (!enabled) {
       setItems([]);
       setYearItems([]);
@@ -136,6 +140,7 @@ export default function App() {
     setItems(result.items);
     setCalendarError(result.error);
     setCalendarPermissionDenied(result.permissionDenied);
+    setWidgetCalendarReady(result.loaded);
   }, [language]);
 
   const refreshYearEvents = useCallback(async (enabled: boolean, targetYear: number) => {
@@ -184,6 +189,26 @@ export default function App() {
     tab,
     year,
   ]);
+
+  // Refresh predictions on foreground, even with calendar synchronization disabled.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (next) => {
+      if (next === 'active') setWidgetRefreshCount(count => count + 1);
+    });
+    return () => sub.remove();
+  }, []);
+
+  useEffect(() => {
+    if (!data || Platform.OS !== 'ios' || Constants.executionEnvironment === 'storeClient') return;
+    try {
+      // Lazy-load the native widget module; Expo Go does not contain it.
+      const widget = require('./src/CycleWidget').default as typeof import('./src/CycleWidget').default;
+      widget.updateTimeline(widgetTimeline(data, items, language, new Date(), widgetCalendarReady));
+    } catch (error) {
+      // A development binary without the native module must remain usable.
+      if (__DEV__) console.warn('Widget update failed', error);
+    }
+  }, [data, items, language, widgetCalendarReady, widgetRefreshCount]);
 
   const onSyncCalendar = useCallback(async () => {
     const canSync = hasFeatureAccess(data?.settings.accessTier ?? 'free', 'calendarSync');
@@ -931,11 +956,40 @@ export default function App() {
                   value={data.settings.calendarSync}
                   readyRef={switchesReady}
                   onValueChange={(calendarSync) => {
-                    persist({ ...data, settings: { ...data.settings, calendarSync } });
+                    persist({ ...data, settings: { ...data.settings, calendarSync, widgetEventTitles: calendarSync && data.settings.widgetEventTitles } });
                     refreshCalendar(calendarSync);
                   }}
                 />
               </View>
+
+              {Platform.OS === 'ios' && Constants.executionEnvironment !== 'storeClient' ? (
+                <>
+                  <View style={[styles.settingRow, { backgroundColor: theme.card }]}>
+                    <View style={styles.settingText}>
+                      <Text style={[styles.settingTitle, { color: theme.ink }]}>{t(language, 'widgetTitle')}</Text>
+                      <Text style={[styles.settingMeta, { color: theme.muted }]}>{t(language, 'widgetHint')}</Text>
+                    </View>
+                    <BrightSwitch
+                      value={data.settings.widgetEnabled}
+                      readyRef={switchesReady}
+                      onValueChange={(widgetEnabled) => persist({ ...data, settings: { ...data.settings, widgetEnabled, widgetEventTitles: widgetEnabled && data.settings.widgetEventTitles } })}
+                    />
+                  </View>
+                  {data.settings.widgetEnabled && data.settings.calendarSync ? (
+                    <View style={[styles.settingRow, { backgroundColor: theme.card }]}>
+                      <View style={styles.settingText}>
+                        <Text style={[styles.settingTitle, { color: theme.ink }]}>{t(language, 'widgetEventTitles')}</Text>
+                        <Text style={[styles.settingMeta, { color: theme.muted }]}>{t(language, 'widgetEventTitlesHint')}</Text>
+                      </View>
+                      <BrightSwitch
+                        value={data.settings.widgetEventTitles}
+                        readyRef={switchesReady}
+                        onValueChange={(widgetEventTitles) => persist({ ...data, settings: { ...data.settings, widgetEventTitles } })}
+                      />
+                    </View>
+                  ) : null}
+                </>
+              ) : null}
 
               {/* Plus feature rows — Plus sub, preview unlock, or first-cycle trial */}
               {plusFeaturesUnlocked ? (
