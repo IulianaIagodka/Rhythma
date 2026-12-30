@@ -65,3 +65,9 @@ Cycle data is stored locally with AsyncStorage. Calendar sync is used only when 
 Bundle ID: `app.rhythma.cycle`  
 App Store Connect: `6802549751`  
 iPhone only (iPad is off for now)
+
+### iOS Home Screen widget
+
+The small/medium Rhythma widget displays estimated cycle day and phase, plus today's upcoming event count. Enable it in Rhythma Settings, then long-press the iPhone Home Screen → Edit → Add Widget → Rhythma. Event titles/times are a separate, off-by-default setting. Disabling the widget overwrites its shared timeline; disabling calendar sync removes the agenda. The widget updates from the app on opening, edits and calendar refresh, clears elapsed events and refreshes the estimated cycle day on scheduled entries; after midnight it asks you to open Rhythma for current calendar events. Cycle estimates expire after a week without opening the app. No network, account, calendar identifiers, notes or cycle history is sent to the widget.
+
+Requires a native iOS build (not Expo Go). The Expo config plugin adds app extension `app.rhythma.cycle.ExpoWidgetsTarget` and App Group `group.app.rhythma.cycle` for both targets. Before the first signed EAS build, ensure the app group is registered and assigned to both identifiers in Apple Developer, and provision a distribution profile for the extension through EAS credentials. Subsequent builds can reuse the credentials. Do not disable capability sync to work around missing profiles. Check small/medium layouts on iPhone, calendar permission changes, enabling/disabling disclosure, data refresh, and overnight expiry in TestFlight.

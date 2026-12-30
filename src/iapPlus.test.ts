@@ -3,6 +3,10 @@ import { describe, it } from 'node:test';
 
 import {
   isPlusSku,
+  PLUS_SKU_LIFETIME,
+  hasLifetimePlusEntitlement,
+  isLifetimePlusPurchase,
+  tierWithLifetime,
   PLUS_PLAN_SKUS,
   PLUS_PRODUCT_TYPE,
   PLUS_SKU_MONTHLY,
@@ -31,5 +35,34 @@ describe('iapPlus', () => {
     assert.equal(isPlusSku(PLUS_SKU_MONTHLY), true);
     assert.equal(isPlusSku(PLUS_SKU_YEARLY), true);
     assert.equal(isPlusSku('app.rhythma.cycle.plus'), false);
+  });
+});
+
+
+describe('lifetime Plus entitlement', () => {
+  const applePurchase = { productId: PLUS_SKU_LIFETIME, store: 'apple', purchaseState: 'purchased' };
+
+  it('is separate from every subscription and retired product', () => {
+    assert.equal(PLUS_SKU_LIFETIME, 'app.rhythma.cycle.plus.lifetime');
+    assert.equal(isPlusSku(PLUS_SKU_LIFETIME), false);
+    assert.equal(plusPlanForSku(PLUS_SKU_LIFETIME), null);
+    assert.equal(PLUS_SKUS.some(sku => String(sku) === PLUS_SKU_LIFETIME), false);
+    assert.equal(isLifetimePlusPurchase({ ...applePurchase, productId: 'app.rhythma.cycle.plus' }), false);
+    assert.equal(isLifetimePlusPurchase({ ...applePurchase, productId: PLUS_SKU_YEARLY }), false);
+  });
+
+  it('requires a current purchased Apple transaction and explicit StoreKit verification', () => {
+    assert.equal(hasLifetimePlusEntitlement([applePurchase], true), true);
+    assert.equal(hasLifetimePlusEntitlement([applePurchase], false), false);
+    assert.equal(hasLifetimePlusEntitlement([], true), false);
+    assert.equal(hasLifetimePlusEntitlement([{ ...applePurchase, purchaseState: 'pending' }], true), false);
+    assert.equal(hasLifetimePlusEntitlement([{ ...applePurchase, revocationDateIOS: 12345 }], true), false);
+    assert.equal(hasLifetimePlusEntitlement([{ ...applePurchase, store: 'google' }], true), false);
+  });
+
+  it('unlocks only while owned, without mutating the stored subscription tier', () => {
+    assert.equal(tierWithLifetime('free', true), 'pro');
+    assert.equal(tierWithLifetime('free', false), 'free');
+    assert.equal(tierWithLifetime('pro', false), 'pro');
   });
 });

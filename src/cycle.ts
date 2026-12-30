@@ -22,6 +22,8 @@ export type Settings = {
   lutealLength: number;
   themeMode: 'light' | 'dark';
   calendarSync: boolean;
+  widgetEnabled: boolean;
+  widgetEventTitles: boolean;
   accessTier: AccessTier;
   /** User dismissed the “trial started” notice on Today. */
   firstCycleTrialStartedSeen: boolean;
@@ -74,6 +76,8 @@ export function defaultSettings(): Settings {
     lutealLength: DEFAULT_LUTEAL_LENGTH,
     themeMode: 'dark',
     calendarSync: true,
+    widgetEnabled: false,
+    widgetEventTitles: false,
     accessTier: 'free',
     firstCycleTrialStartedSeen: false,
     firstCycleTrialEndingSeen: false,

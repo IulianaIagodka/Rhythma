@@ -143,6 +143,8 @@ Early Access / Founder code paths remain in `monetization.ts` for optional QA (`
 - Restore via StoreKit; unlocks set `accessTier: 'pro'`. No app login — Apple ID owns the sub.
 - Privacy + EULA: `docs/privacy.md` · Apple Standard EULA link for ASC.
 
+**Complimentary lifetime Plus:** a separate Non-Consumable product `app.rhythma.cycle.plus.lifetime` (not the retired SKU), intended for official Apple offer-code redemption. There is no app-account allowlist or embedded code. The app requires currently owned and locally verified StoreKit purchases, keeps the lifetime entitlement separate from the stored subscription tier, checks at launch/foreground/updates/Restore, and never offers it as a subscription. Existing subscription pricing and purchase UI remain unchanged. The product and its free offer code must be configured and approved in App Store Connect before production redemption; use the standard Apple redemption link and Restore if needed. Verify on a production-profile sandbox device; the QA plan-switch profile intentionally bypasses the real paywall. See `docs/lifetime-plus.md`.
+
 ### Env flags
 
 | Flag | Effect |

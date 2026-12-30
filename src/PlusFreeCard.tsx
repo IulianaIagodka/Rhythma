@@ -7,7 +7,7 @@ import { isIapPlusEnabled } from './access';
 import { t, type Language } from './i18n';
 import type { PlusPlanId } from './iapPlus';
 import { radius } from './theme';
-import { useIAPPlus } from './useIAPPlus';
+import type { useIAPPlus } from './useIAPPlus';
 
 type Theme = {
   card: string;
@@ -22,7 +22,7 @@ type Theme = {
 type PlusFreeCardProps = {
   theme: Theme;
   language: Language;
-  onUnlock: () => void;
+  iap: ReturnType<typeof useIAPPlus>;
   /** When true, free cycle is over — show subscribe path (not “coming soon”). */
   showPaywall?: boolean;
 };
@@ -147,8 +147,7 @@ function PlusComingSoonCard({ theme, language, showPaywall }: PlusFreeCardProps)
   );
 }
 
-function PlusPurchaseCard({ theme, language, onUnlock }: PlusFreeCardProps) {
-  const iap = useIAPPlus({ onUnlock });
+function PlusPurchaseCard({ theme, language, iap }: PlusFreeCardProps) {
   const [selectedPlan, setSelectedPlan] = useState<PlusPlanId>('yearly');
   const busy = iap.status === 'purchasing' || iap.status === 'restoring';
   const selectedPrice = iap.prices[selectedPlan];
